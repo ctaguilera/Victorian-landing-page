@@ -1,0 +1,360 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Feather, Wind, Moon, Book, Mail, Ghost, Instagram, Twitter, ChevronRight } from 'lucide-react';
+
+const App = () => {
+  const [activeSection, setActiveSection] = useState('home');
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Custom "Wind-Swept" variants for atmospheric transitions
+  const windVariant = {
+    hidden: { opacity: 0, x: -60, y: 15, skewX: -15, filter: 'blur(10px)' },
+    visible: { 
+      opacity: 1, 
+      x: 0, 
+      y: 0, 
+      skewX: 0,
+      filter: 'blur(0px)',
+      transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] }
+    },
+    exit: { 
+      opacity: 0, 
+      x: 120, 
+      skewX: 25, 
+      filter: 'blur(8px)',
+      transition: { duration: 0.8, ease: "easeIn" } 
+    }
+  };
+
+  const staggerContainer = {
+    visible: { transition: { staggerChildren: 0.15 } }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0f0f0f] text-[#c9c9c9] selection:bg-[#3d2b3d] selection:text-white font-serif relative overflow-x-hidden">
+      {/* Texture Overlay */}
+      <div className="fixed inset-0 opacity-[0.04] pointer-events-none z-50 bg-[url('https://www.transparenttextures.com/patterns/asfalt-dark.png')]"></div>
+      
+      {/* Navigation */}
+      <nav className={`fixed w-full z-40 transition-all duration-1000 ${scrolled ? 'bg-[#0f0f0f]/95 backdrop-blur-md py-4 border-b border-white/5' : 'py-10'}`}>
+        <div className="max-w-6xl mx-auto px-8 flex justify-between items-center">
+          <motion.div 
+            initial={{ opacity: 0, letterSpacing: '0.1em' }} 
+            animate={{ opacity: 1, letterSpacing: '0.3em' }}
+            className="text-xl font-light text-white tracking-[0.3em]"
+          >
+            E. BRONTË
+          </motion.div>
+          <div className="flex space-x-10 text-[11px] uppercase tracking-[0.25em] font-sans font-medium">
+            {['home', 'poetry', 'musings', 'contact'].map((item) => (
+              <button 
+                key={item}
+                onClick={() => setActiveSection(item)}
+                className={`hover:text-white transition-all duration-500 relative py-1 ${activeSection === item ? 'text-white' : 'text-[#666]'}`}
+              >
+                {item}
+                {activeSection === item && (
+                  <motion.div 
+                    layoutId="navUnderline" 
+                    className="absolute -bottom-1 left-0 right-0 h-px bg-white/30" 
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      <main className="relative z-10">
+        <AnimatePresence mode="wait">
+          {activeSection === 'home' && (
+            <motion.section 
+              key="home"
+              variants={windVariant}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="min-h-screen flex flex-col justify-center items-center px-6 text-center relative"
+            >
+              {/* Abstract Ambient Glow */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vh] bg-[#2a1b2a]/20 rounded-full blur-[160px] -z-10 animate-pulse"></div>
+              
+              <motion.div variants={windVariant} className="space-y-6 max-w-4xl">
+                <span className="text-[#555] italic tracking-[0.2em] uppercase text-xs block">Wuthering heights & hollows</span>
+                <h1 className="text-6xl md:text-9xl font-light mb-10 leading-[1.1] tracking-tighter text-white">
+                  Shadows on <br /> 
+                  <span className="italic font-normal serif text-[#8c7a8c]">the Moorland</span>
+                </h1>
+                <p className="max-w-2xl mx-auto text-lg md:text-xl text-[#888] leading-relaxed font-light italic">
+                  "I'll walk where my own nature would be leading: <br />
+                  It vexes me to choose another guide."
+                </p>
+                <div className="pt-12">
+                  <motion.button 
+                    whileHover={{ scale: 1.02, letterSpacing: '0.5em' }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setActiveSection('poetry')}
+                    className="border border-white/10 px-12 py-5 hover:bg-white hover:text-black transition-all duration-700 tracking-[0.4em] uppercase text-[10px] bg-transparent backdrop-blur-sm"
+                  >
+                    Read the Verses
+                  </motion.button>
+                </div>
+              </motion.div>
+            </motion.section>
+          )}
+
+          {activeSection === 'poetry' && (
+            <motion.section 
+              key="poetry"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={staggerContainer}
+              className="pt-40 pb-32 px-8 max-w-5xl mx-auto"
+            >
+              <motion.div variants={windVariant} className="mb-24">
+                <h2 className="text-5xl font-light text-white mb-6">The Poetry</h2>
+                <p className="text-[#666] italic text-lg">Fragmented thoughts, captured in the howling wind.</p>
+                <div className="h-px w-32 bg-gradient-to-r from-[#4a374a] to-transparent mt-8"></div>
+              </motion.div>
+
+              <div className="grid gap-24">
+                {[
+                  { 
+                    title: "No Coward Soul is Mine", 
+                    lines: "No coward soul is mine, \nNo trembler in the world's storm-troubled sphere: \nI see Heaven's glories shine, \nAnd faith shines equal, arming me from fear.",
+                    date: "JANUARY 2, 1846"
+                  },
+                  { 
+                    title: "The Old Stoic", 
+                    lines: "Riches I hold in light esteem, \nAnd Love I laugh to scorn; \nAnd lust of fame was but a dream, \nThat vanished with the morn.",
+                    date: "1841"
+                  },
+                  { 
+                    title: "Fall, Leaves, Fall", 
+                    lines: "Fall, leaves, fall; die, flowers, die; \nBliss unto me is the hour of thy decay; \nLet the night be dark, and the sky \nShall be for me a glorious day.",
+                    date: "1838"
+                  }
+                ].map((poem, i) => (
+                  <motion.div 
+                    key={i}
+                    variants={windVariant}
+                    className="grid md:grid-cols-[1fr_2fr] gap-8 group"
+                  >
+                    <div className="text-[10px] uppercase tracking-[0.4em] text-[#444] pt-2">
+                      {poem.date}
+                    </div>
+                    <div>
+                      <h3 className="text-3xl text-white group-hover:text-[#b5a48b] transition-colors duration-700 mb-8 font-light italic">
+                        {poem.title}
+                      </h3>
+                      <p className="text-[#a1a1a1] italic leading-[2.2] whitespace-pre-line text-lg font-light">
+                        {poem.lines}
+                      </p>
+                      <button className="mt-10 flex items-center space-x-2 text-[10px] uppercase tracking-[0.3em] text-[#555] hover:text-white transition-all">
+                        <span>Examine Context</span>
+                        <ChevronRight size={12} />
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.section>
+          )}
+
+          {activeSection === 'musings' && (
+            <motion.section 
+              key="musings"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={staggerContainer}
+              className="pt-40 pb-32 px-8 max-w-6xl mx-auto"
+            >
+              <motion.div variants={windVariant} className="mb-20">
+                <h2 className="text-5xl font-light text-white mb-4">Musings</h2>
+                <p className="text-[#666] italic text-lg">Prose for the lonely-hearted.</p>
+              </motion.div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#1a1a1b] border border-[#1a1a1b]">
+                {[
+                  {
+                    title: "The Aesthetic of Desolation",
+                    preview: "There is a peculiar comfort in the rain as it lashes against the stone. It reminds us that we are merely guests in a world governed by ancient, indifferent laws.",
+                    icon: <Wind size={18} />,
+                    category: "Environment"
+                  },
+                  {
+                    title: "On the Necessity of Ghosts",
+                    preview: "We do not see them with our eyes, but with the hollows of our hearts. A house without a haunting is a house without a history.",
+                    icon: <Ghost size={18} />,
+                    category: "Spirituality"
+                  },
+                  {
+                    title: "The Weight of Ink",
+                    preview: "To write is to bleed onto the page without the mess of reality. My pen is my only companion when the fog rolls in from the hills.",
+                    icon: <Feather size={18} />,
+                    category: "Craft"
+                  },
+                  {
+                    title: "Solitude as Sanctuary",
+                    preview: "I never feel more at home than when I am completely alone, surrounded by the silence of the parsonage and the whispers of the garden.",
+                    icon: <Moon size={18} />,
+                    category: "Self"
+                  },
+                  {
+                    title: "The Language of the Wild",
+                    preview: "Trees do not speak English, yet they tell the most profound stories of survival. We must learn to listen with our skin.",
+                    icon: <Book size={18} />,
+                    category: "Nature"
+                  },
+                   {
+                    title: "Letters to Nowhere",
+                    preview: "Writing a letter that will never be sent is the purest form of confession. It requires no witness but the flame of a candle.",
+                    icon: <Mail size={18} />,
+                    category: "Memory"
+                  }
+                ].map((musing, i) => (
+                  <motion.div 
+                    key={i}
+                    variants={windVariant}
+                    className="bg-[#0f0f0f] p-10 hover:bg-[#151516] transition-all duration-700 group flex flex-col justify-between aspect-square md:aspect-auto min-h-[400px]"
+                  >
+                    <div>
+                      <div className="flex justify-between items-center mb-10">
+                        <div className="text-[#4a374a] group-hover:text-[#b5a48b] transition-colors duration-700">
+                          {musing.icon}
+                        </div>
+                        <span className="text-[9px] uppercase tracking-[0.3em] text-[#333] group-hover:text-[#555] transition-colors">
+                          {musing.category}
+                        </span>
+                      </div>
+                      <h3 className="text-2xl text-white mb-6 font-light group-hover:italic transition-all">
+                        {musing.title}
+                      </h3>
+                      <p className="text-[#777] leading-relaxed text-sm font-light">
+                        {musing.preview}
+                      </p>
+                    </div>
+                    <div className="pt-8 flex items-center justify-between">
+                      <div className="text-[9px] uppercase tracking-[0.2em] text-[#444]">
+                        Oct 1845
+                      </div>
+                      <div className="w-8 h-px bg-[#222] group-hover:w-16 transition-all duration-700"></div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.section>
+          )}
+
+          {activeSection === 'contact' && (
+            <motion.section 
+              key="contact"
+              variants={windVariant}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="min-h-screen flex flex-col justify-center items-center px-6 relative overflow-hidden"
+            >
+              {/* Ethereal background effect */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1a121a]/30 to-transparent -z-10"></div>
+              
+              <div className="text-center space-y-12 max-w-2xl">
+                <motion.div
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Ghost className="mx-auto text-[#222]" size={60} strokeWidth={1} />
+                </motion.div>
+                
+                <h2 className="text-5xl font-light text-white tracking-tight">Send a Messenger</h2>
+                <p className="text-[#888] italic text-lg leading-relaxed">
+                  "I wish I were a girl again, half-savage and hardy, and free." <br />
+                  Letters are rarely answered, yet always received. Reach out through the ether.
+                </p>
+                
+                <div className="flex flex-col items-center space-y-10 pt-12">
+                  <a href="mailto:emily@moors.com" className="text-3xl text-[#b5a48b] hover:text-white transition-all duration-700 italic border-b border-[#b5a48b]/20 pb-2">
+                    the.recluse@haworth.uk
+                  </a>
+                  
+                  <div className="flex space-x-12 text-[#333]">
+                    <Instagram className="hover:text-[#b5a48b] cursor-pointer transition-all duration-500" size={24} strokeWidth={1} />
+                    <Twitter className="hover:text-[#b5a48b] cursor-pointer transition-all duration-500" size={24} strokeWidth={1} />
+                    <Book className="hover:text-[#b5a48b] cursor-pointer transition-all duration-500" size={24} strokeWidth={1} />
+                  </div>
+                </div>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Global Footer */}
+      <footer className="py-20 border-t border-white/5 relative z-10">
+        <div className="max-w-6xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center text-[10px] tracking-[0.4em] uppercase text-[#444] space-y-8 md:space-y-0">
+          <div className="text-center md:text-left">
+            <p>© 1848 — 2024</p>
+            <p className="mt-2 text-[#222]">Emily Jane Brontë</p>
+          </div>
+          <div className="flex flex-col items-center italic capitalize tracking-normal text-[#666] text-sm">
+            <span>"Whatever our souls are made of, his and mine are the same."</span>
+          </div>
+          <p className="text-right">Built in the Grey Light</p>
+        </div>
+      </footer>
+
+      {/* Global Styles for Typography and Custom Elements */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap');
+        
+        :root {
+          font-family: 'Lora', serif;
+          -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+          font-family: 'Playfair Display', serif;
+        }
+
+        .font-sans {
+          font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+          width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #1e1e1f;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #2a2a2b;
+        }
+
+        /* Subtle wind-drift animation for decorative elements */
+        @keyframes windDrift {
+          0% { transform: translate(0, 0) rotate(0deg); }
+          50% { transform: translate(15px, -5px) rotate(1deg); }
+          100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .animate-wind {
+          animation: windDrift 8s ease-in-out infinite;
+        }
+      `}} />
+    </div>
+  );
+};
+
+export default App;
